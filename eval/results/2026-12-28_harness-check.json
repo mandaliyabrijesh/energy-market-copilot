@@ -1,0 +1,29 @@
+{
+  "summary": {
+    "name": "harness-check",
+    "provider": "none (dry run)",
+    "model": "reference (dry run)",
+    "run_at": "2026-12-28T23:43:41",
+    "questions": 1,
+    "execution_accuracy": 1.0,
+    "by_group": {
+      "sql_simple": 1.0
+    },
+    "median_latency_s": 0.0
+  },
+  "records": [
+    {
+      "id": "sql-001",
+      "group": "sql_simple",
+      "question": "What was the simple average of all hourly day-ahead prices in the data, in EUR/MWh?",
+      "reference_sql": "SELECT avg(price_eur_mwh) FROM hourly_market",
+      "sql": "SELECT avg(price_eur_mwh) FROM hourly_market",
+      "answer": "",
+      "latency_s": 0.0,
+      "error": null,
+      "tool_calls": 0,
+      "correct": true,
+      "reason": "match"
+    }
+  ]
+}

@@ -1,0 +1,535 @@
+{
+  "summary": {
+    "name": "baseline",
+    "model": "qwen3:8b",
+    "run_at": "2026-12-29T00:49:35",
+    "questions": 30,
+    "execution_accuracy": 0.5,
+    "by_group": {
+      "sql_multi": 0.4,
+      "sql_simple": 0.7,
+      "sql_time": 0.4
+    },
+    "median_latency_s": 16.08
+  },
+  "records": [
+    {
+      "id": "sql-001",
+      "group": "sql_simple",
+      "question": "What was the simple average of all hourly day-ahead prices in the data, in EUR/MWh?",
+      "reference_sql": "SELECT avg(price_eur_mwh) FROM hourly_market",
+      "sql": "SELECT AVG(price_eur_mwh) AS avg_price_eur_mwh FROM hourly_market LIMIT 200",
+      "answer": "The simple average of all hourly day-ahead prices in the data is **110.04 EUR/MWh**.",
+      "latency_s": 7.68,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT AVG(price_eur_mwh) AS avg_price_eur_mwh FROM hourly_market;"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-002",
+      "group": "sql_simple",
+      "question": "What was the highest hourly day-ahead price, and in which hour (Berlin time) did it occur?",
+      "reference_sql": "SELECT hour_berlin, price_eur_mwh FROM hourly_market ORDER BY price_eur_mwh DESC LIMIT 1",
+      "sql": "SELECT hour_berlin, price_eur_mwh FROM hourly_market ORDER BY price_eur_mwh DESC LIMIT 1",
+      "answer": "The highest hourly day-ahead price was **936.865 EUR/MWh**, and it occurred on **December 3, 2026, at 16:00 Berlin time**.",
+      "latency_s": 10.69,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT hour_berlin, price_eur_mwh FROM hourly_market ORDER BY price_eur_mwh DESC LIMIT 1;"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-003",
+      "group": "sql_simple",
+      "question": "What was the lowest hourly day-ahead price, and in which hour (Berlin time) did it occur?",
+      "reference_sql": "SELECT hour_berlin, price_eur_mwh FROM hourly_market ORDER BY price_eur_mwh ASC LIMIT 1",
+      "sql": "SELECT hour_berlin, price_eur_mwh FROM hourly_market ORDER BY price_eur_mwh ASC LIMIT 1",
+      "answer": "The lowest hourly day-ahead price was **-499.0 EUR/MWh**, and it occurred on **2026-05-01 at 13:00 Berlin time**.",
+      "latency_s": 9.33,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT hour_berlin, price_eur_mwh FROM hourly_market ORDER BY price_eur_mwh ASC LIMIT 1;"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-004",
+      "group": "sql_simple",
+      "question": "How many hours in total had a negative day-ahead price?",
+      "reference_sql": "SELECT count(*) FROM hourly_market WHERE price_eur_mwh < 0",
+      "sql": "SELECT SUM(negative_price_hours) AS total_negative_price_hours FROM daily_summary LIMIT 200",
+      "answer": "The total number of hours with a negative day-ahead price is 1,058 hours.",
+      "latency_s": 5.4,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT SUM(negative_price_hours) AS total_negative_price_hours FROM daily_summary;"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-005",
+      "group": "sql_simple",
+      "question": "Which calendar day had the highest average day-ahead price, and what was that average?",
+      "reference_sql": "SELECT day, avg_price_eur_mwh FROM daily_summary ORDER BY avg_price_eur_mwh DESC LIMIT 1",
+      "sql": "SELECT day, avg_price_eur_mwh FROM daily_summary ORDER BY avg_price_eur_mwh DESC LIMIT 1",
+      "answer": "The calendar day with the highest average day-ahead price was **2026-12-03**, with an average price of **558.05 EUR/MWh**.",
+      "latency_s": 7.99,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT day, avg_price_eur_mwh FROM daily_summary ORDER BY avg_price_eur_mwh DESC LIMIT 1;"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-006",
+      "group": "sql_simple",
+      "question": "How many days does the data cover?",
+      "reference_sql": "SELECT count(*) FROM daily_summary",
+      "sql": "SELECT MAX(day) - MIN(day) + 1 AS days_covered FROM daily_summary LIMIT 200",
+      "answer": "The data covers 757 days.",
+      "latency_s": 5.3,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT MAX(day) - MIN(day) + 1 AS days_covered FROM daily_summary;"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-007",
+      "group": "sql_simple",
+      "question": "What share of total electricity generation in 2025 came from renewables? Give it as a fraction between 0 and 1.",
+      "reference_sql": "SELECT sum(renewable_mwh) / sum(generation_mwh) FROM hourly_market WHERE year(hour_berlin) = 2025",
+      "sql": "SELECT SUM(generation_mwh) AS total_generation, SUM(renewable_mwh) AS renewable_generation FROM hourly_market WHERE EXTRACT(YEAR FROM hour_utc) = 2025 LIMIT 200",
+      "answer": "The share of total electricity generation in 2025 that came from renewables is approximately 0.597, or 59.7%.",
+      "latency_s": 15.64,
+      "error": null,
+      "tool_calls": 2,
+      "sql_attempts": [
+        "SELECT SUM(mwh) AS total_generation, SUM(renewable_mwh) AS renewable_generation FROM hourly_market WHERE EXTRACT(YEAR FROM hour_utc) = 2025;",
+        "SELECT SUM(generation_mwh) AS total_generation, SUM(renewable_mwh) AS renewable_generation FROM hourly_market WHERE EXTRACT(YEAR FROM hour_utc) = 2025;"
+      ],
+      "correct": false,
+      "reason": "no column matches reference column '(sum(renewable_mwh) / sum(generation_mwh))'"
+    },
+    {
+      "id": "sql-008",
+      "group": "sql_simple",
+      "question": "What was the total electricity load in Germany in 2025, in TWh?",
+      "reference_sql": "SELECT sum(load_mw) / 1e6 FROM hourly_market WHERE year(hour_berlin) = 2025",
+      "sql": "SELECT SUM(load_mwh) / 1000 AS total_load_twh FROM daily_summary WHERE day BETWEEN '2025-01-01' AND '2025-12-31' LIMIT 200",
+      "answer": "The total electricity load in Germany in 2025 was **465,817.67 TWh**.",
+      "latency_s": 11.4,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT SUM(load_mwh) / 1000 AS total_load_twh FROM daily_summary WHERE day BETWEEN '2025-01-01' AND '2025-12-31';"
+      ],
+      "correct": false,
+      "reason": "no column matches reference column '(sum(load_mw) / 1e6)'"
+    },
+    {
+      "id": "sql-009",
+      "group": "sql_simple",
+      "question": "What was the highest hourly average temperature across the 10 cities, and in which hour (Berlin time)?",
+      "reference_sql": "SELECT hour_berlin, avg_temperature_c FROM hourly_market ORDER BY avg_temperature_c DESC LIMIT 1",
+      "sql": "SELECT hour_berlin, avg_temperature_c FROM hourly_market ORDER BY avg_temperature_c DESC LIMIT 1",
+      "answer": "The highest hourly average temperature was **36.4\u00b0C** during the hour **2026-07-30 15:00:00** in Berlin time.",
+      "latency_s": 11.05,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT hour_berlin, avg_temperature_c FROM hourly_market ORDER BY avg_temperature_c DESC LIMIT 1;"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-010",
+      "group": "sql_simple",
+      "question": "How much electricity did solar produce in 2025, in TWh?",
+      "reference_sql": "SELECT sum(mwh) / 1e6 FROM hourly_generation WHERE series_id = 'solar' AND year(hour_berlin) = 2025",
+      "sql": "SELECT SUM(mwh) / 1000 AS solar_production_twh FROM hourly_generation WHERE series_id = 'solar' AND hour_berlin >= '2025-01-01' AND hour_berlin < '2026-01-01' LIMIT 200",
+      "answer": "Solar produced approximately 7,012.35 TWh of electricity in 2025.",
+      "latency_s": 15.24,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT SUM(mwh) / 1000 AS solar_production_twh FROM hourly_generation WHERE series_id = 'solar' AND hour_berlin >= '2025-01-01' AND hour_berlin < '2026-01-01';"
+      ],
+      "correct": false,
+      "reason": "no column matches reference column '(sum(mwh) / 1e6)'"
+    },
+    {
+      "id": "sql-011",
+      "group": "sql_time",
+      "question": "What was the average day-ahead price in June 2025 and in June 2026?",
+      "reference_sql": "SELECT year(hour_berlin) AS year, avg(price_eur_mwh) FROM hourly_market WHERE month(hour_berlin) = 6 AND year(hour_berlin) IN (2025, 2026) GROUP BY 1 ORDER BY 1",
+      "label_columns": [
+        "year"
+      ],
+      "sql": "SELECT AVG(avg_price_eur_mwh) AS avg_price_2026 FROM daily_summary WHERE day BETWEEN '2026-06-01' AND '2026-06-30' LIMIT 200",
+      "answer": "The average day-ahead price in June 2025 was 63.99 EUR/MWh, and in June 2026, it was 109.52 EUR/MWh.",
+      "latency_s": 21.57,
+      "error": null,
+      "tool_calls": 2,
+      "sql_attempts": [
+        "SELECT AVG(avg_price_eur_mwh) AS avg_price_2025 FROM daily_summary WHERE day BETWEEN '2025-06-01' AND '2025-06-30';",
+        "SELECT AVG(avg_price_eur_mwh) AS avg_price_2026 FROM daily_summary WHERE day BETWEEN '2026-06-01' AND '2026-06-30';"
+      ],
+      "correct": false,
+      "reason": "row count 1 instead of 2"
+    },
+    {
+      "id": "sql-012",
+      "group": "sql_time",
+      "question": "How many hours with negative prices were there in May 2025 and in May 2026?",
+      "reference_sql": "SELECT year(hour_berlin) AS year, count(*) FROM hourly_market WHERE month(hour_berlin) = 5 AND year(hour_berlin) IN (2025, 2026) AND price_eur_mwh < 0 GROUP BY 1 ORDER BY 1",
+      "label_columns": [
+        "year"
+      ],
+      "sql": "SELECT SUM(negative_price_hours) FROM daily_summary WHERE day BETWEEN '2025-05-01' AND '2025-05-31' OR day BETWEEN '2026-05-01' AND '2026-05-31' LIMIT 200",
+      "answer": "In May 2025 and May 2026, there were a total of 206 hours with negative prices.",
+      "latency_s": 14.88,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT SUM(negative_price_hours) FROM daily_summary WHERE day BETWEEN '2025-05-01' AND '2025-05-31' OR day BETWEEN '2026-05-01' AND '2026-05-31';"
+      ],
+      "correct": false,
+      "reason": "row count 1 instead of 2"
+    },
+    {
+      "id": "sql-013",
+      "group": "sql_time",
+      "question": "What was the average day-ahead price for each month of 2026?",
+      "reference_sql": "SELECT month(hour_berlin) AS month, avg(price_eur_mwh) FROM hourly_market WHERE year(hour_berlin) = 2026 GROUP BY 1 ORDER BY 1",
+      "label_columns": [
+        "month"
+      ],
+      "sql": null,
+      "answer": "",
+      "latency_s": 44.9,
+      "error": "stopped after the tool-call limit",
+      "tool_calls": 4,
+      "sql_attempts": [
+        "SELECT strftime('%Y-%m', hour_utc) AS month, AVG(price_eur_mwh) AS avg_price_eur_mwh FROM hourly_market WHERE strftime('%Y', hour_utc) = '2026' GROUP BY strftime('%Y-%m') ORDER BY month;",
+        "SELECT strftime('%Y-%m', hour_utc) AS month, AVG(price_eur_mwh) AS avg_price_eur_mwh FROM hourly_market WHERE strftime('%Y', hour_utc) = '2026' GROUP BY strftime('%Y-%m') ORDER BY month;",
+        "SELECT strftime('%Y-%m', hour_utc) AS month, AVG(price_eur_mwh) AS avg_price_eur_mwh FROM hourly_market WHERE strftime('%Y', hour_utc) = '2026' GROUP BY strftime('%Y-%m') ORDER BY month;",
+        "SELECT strftime('%Y-%m', hour_utc) AS month, AVG(price_eur_mwh) AS avg_price_eur_mwh FROM hourly_market WHERE strftime('%Y', hour_utc) = '2026' GROUP BY strftime('%Y-%m') ORDER BY month;"
+      ],
+      "correct": false,
+      "reason": "stopped after the tool-call limit"
+    },
+    {
+      "id": "sql-014",
+      "group": "sql_time",
+      "question": "In 2025, what was the average day-ahead price for each hour of the day (Berlin time)?",
+      "reference_sql": "SELECT hour(hour_berlin) AS hour_of_day, avg(price_eur_mwh) FROM hourly_market WHERE year(hour_berlin) = 2025 GROUP BY 1 ORDER BY 1",
+      "label_columns": [
+        "hour_of_day"
+      ],
+      "sql": "SELECT EXTRACT(HOUR FROM hour_berlin) AS hour, AVG(price_eur_mwh) AS avg_price_eur_mwh FROM hourly_market WHERE YEAR(hour_berlin) = 2025 GROUP BY EXTRACT(HOUR FROM hour_berlin) ORDER BY hour LIMIT 200",
+      "answer": "Here is the average day-ahead price for each hour of the day in Berlin time in 2025:\n\n- 0: 88.86 \u20ac/MWh\n- 1: 83.58 \u20ac/MWh\n- 2: 80.79 \u20ac/MWh\n- 3: 79.48 \u20ac/MWh\n- 4: 81.06 \u20ac/MWh\n- 5: 87.05 \u20ac/MWh\n- 6: 101.19 \u20ac/MWh\n- 7: 114.02 \u20ac/MWh\n- 8: 110.74 \u20ac/MWh\n- 9: 90.56 \u20ac/MWh\n- 10: 71.57 \u20ac/MWh\n- 11: 59.34 \u20ac/MWh\n- 12: 50.46 \u20ac/MWh\n- 13: 45.99 \u20ac/MWh\n- 14: 49.84 \u20ac/MWh\n- 15: 63.22 \u20ac/MWh\n- 16: 78.99 \u20ac/MWh\n- 17: 103.01 \u20ac/MWh\n- 18: 124.21 \u20ac/MWh\n- 19: 136.18 \u20ac/MWh\n- 20: 130.60 \u20ac/MWh\n- 21: 115.44 \u20ac/MWh\n- 22: 104.63 \u20ac/MWh\n- 23: 92.90 \u20ac/MWh",
+      "latency_s": 57.43,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT EXTRACT(HOUR FROM hour_berlin) AS hour, AVG(price_eur_mwh) AS avg_price_eur_mwh FROM hourly_market WHERE year(hour_berlin) = 2025 GROUP BY EXTRACT(HOUR FROM hour_berlin) ORDER BY hour;"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-015",
+      "group": "sql_time",
+      "question": "In 2025, what was the average day-ahead price on weekends compared with weekdays?",
+      "reference_sql": "SELECT dayofweek(hour_berlin) IN (0, 6) AS is_weekend, avg(price_eur_mwh) FROM hourly_market WHERE year(hour_berlin) = 2025 GROUP BY 1 ORDER BY 1",
+      "label_columns": [
+        "is_weekend"
+      ],
+      "sql": "SELECT AVG(avg_price_eur_mwh) AS avg_weekday_price, AVG(avg_price_eur_mwh) AS avg_weekend_price FROM daily_summary WHERE DAYOFWEEK(day) BETWEEN 1 AND 5 AND day >= '2025-01-01' AND day <= '2025-12-31' UNION SELECT AVG(avg_price_eur_mwh) AS avg_weekday_price, AVG(avg_price_eur_mwh) AS avg_weekend_price FROM daily_summary WHERE DAYOFWEEK(day) BETWEEN 6 AND 7 AND day >= '2025-01-01' AND day <= '2025-12-31' LIMIT 200",
+      "answer": "The average day-ahead price on weekdays in 2025 was 96.21 EUR/MWh, and on weekends it was 76.52 EUR/MWh.",
+      "latency_s": 25.18,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT AVG(avg_price_eur_mwh) AS avg_weekday_price, AVG(avg_price_eur_mwh) AS avg_weekend_price FROM daily_summary WHERE EXTRACT(DOW FROM day) BETWEEN 1 AND 5 AND day >= '2025-01-01' AND day <= '2025-12-31' UNION SELECT AVG(avg_price_eur_mwh) AS avg_weekday_price, AVG(avg_price_eur_mwh) AS avg_weekend_price FROM daily_summary WHERE EXTRACT(DOW FROM day) BETWEEN 6 AND 7 AND day >= '2025-01-01' AND day <= '2025-12-31';"
+      ],
+      "correct": false,
+      "reason": "no column matches reference column 'avg(price_eur_mwh)'"
+    },
+    {
+      "id": "sql-016",
+      "group": "sql_time",
+      "question": "On how many days in 2026 was the average day-ahead price above 150 EUR/MWh?",
+      "reference_sql": "SELECT count(*) FROM daily_summary WHERE year(day) = 2026 AND avg_price_eur_mwh > 150",
+      "sql": "SELECT COUNT(*) FROM daily_summary WHERE EXTRACT(YEAR FROM day) = 2026 AND avg_price_eur_mwh > 150 LIMIT 200",
+      "answer": "In 2026, the average day-ahead price was above 150 EUR/MWh on 97 days.",
+      "latency_s": 10.64,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT COUNT(*) FROM daily_summary WHERE EXTRACT(YEAR FROM day) = 2026 AND avg_price_eur_mwh > 150;"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-017",
+      "group": "sql_time",
+      "question": "What were the average wind speed at 100 m and the average day-ahead price in January 2026?",
+      "reference_sql": "SELECT avg(avg_wind_speed_100m_kmh), avg(price_eur_mwh) FROM hourly_market WHERE year(hour_berlin) = 2026 AND month(hour_berlin) = 1",
+      "sql": "SELECT AVG(avg_wind_speed_100m_kmh) AS avg_wind_speed_100m_kmh, AVG(price_eur_mwh) AS avg_price_eur_mwh FROM hourly_market WHERE EXTRACT(MONTH FROM hour_utc) = 1 AND EXTRACT(YEAR FROM hour_utc) = 2026 LIMIT 200",
+      "answer": "The average wind speed at 100 m in January 2026 was **21.98 km/h**, and the average day-ahead price was **110.14 EUR/MWh**.",
+      "latency_s": 26.83,
+      "error": null,
+      "tool_calls": 2,
+      "sql_attempts": [
+        "SELECT AVG(avg_wind_speed_100m_kmh) AS avg_wind_speed_100m_kmh, AVG(avg_price_eur_mwh) AS avg_price_eur_mwh FROM hourly_market WHERE EXTRACT(MONTH FROM hour_utc) = 1 AND EXTRACT(YEAR FROM hour_utc) = 2026;",
+        "SELECT AVG(avg_wind_speed_100m_kmh) AS avg_wind_speed_100m_kmh, AVG(price_eur_mwh) AS avg_price_eur_mwh FROM hourly_market WHERE EXTRACT(MONTH FROM hour_utc) = 1 AND EXTRACT(YEAR FROM hour_utc) = 2026;"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-018",
+      "group": "sql_time",
+      "question": "What was the renewable share of generation in each month of 2025, as a fraction between 0 and 1?",
+      "reference_sql": "SELECT month(hour_berlin) AS month, sum(renewable_mwh) / sum(generation_mwh) FROM hourly_market WHERE year(hour_berlin) = 2025 GROUP BY 1 ORDER BY 1",
+      "label_columns": [
+        "month"
+      ],
+      "sql": null,
+      "answer": "",
+      "latency_s": 38.5,
+      "error": "stopped after the tool-call limit",
+      "tool_calls": 4,
+      "sql_attempts": [
+        "SELECT strftime('%Y-%m', hour_utc) AS month, AVG(renewable_share) AS avg_renewable_share FROM hourly_market WHERE strftime('%Y', hour_utc) = '2025' GROUP BY strftime('%Y-%m') ORDER BY month;",
+        "SELECT strftime('%Y-%m', hour_utc) AS month, AVG(renewable_share) AS avg_renewable_share FROM hourly_market WHERE strftime('%Y', hour_utc) = '2025' GROUP BY strftime('%Y-%m') ORDER BY month;",
+        "SELECT strftime('%Y-%m', hour_utc) AS month, AVG(renewable_share) AS avg_renewable_share FROM hourly_market WHERE strftime('%Y', hour_utc) = '2025' GROUP BY strftime('%Y-%m') ORDER BY month;",
+        "SELECT strftime('%Y-%m', hour_utc) AS month, AVG(renewable_share) AS avg_renewable_share FROM hourly_market WHERE strftime('%Y', hour_utc) = '2025' GROUP BY strftime('%Y-%m') ORDER BY month;"
+      ],
+      "correct": false,
+      "reason": "stopped after the tool-call limit"
+    },
+    {
+      "id": "sql-019",
+      "group": "sql_time",
+      "question": "How much wind power (onshore plus offshore) was generated in each quarter of 2025, in TWh?",
+      "reference_sql": "SELECT quarter(hour_berlin) AS quarter, sum(mwh) / 1e6 FROM hourly_generation WHERE series_id IN ('wind_onshore', 'wind_offshore') AND year(hour_berlin) = 2025 GROUP BY 1 ORDER BY 1",
+      "label_columns": [
+        "quarter"
+      ],
+      "sql": "SELECT CASE WHEN STRFTIME('%m', hour_berlin) IN ('01', '02', '03') THEN 'Q1' WHEN STRFTIME('%m', hour_berlin) IN ('04', '05', '06') THEN 'Q2' WHEN STRFTIME('%m', hour_berlin) IN ('07', '08', '09') THEN 'Q3' ELSE 'Q4' END AS quarter, SUM(mwh) / 1000 AS wind_power_twh FROM hourly_generation WHERE series_id IN (SELECT series_id FROM series WHERE series_name LIKE '%Wind%') AND hour_berlin BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY quarter ORDER BY quarter LIMIT 200",
+      "answer": "In 2025, the total wind power generated was distributed as follows:  \n- **Q1**: 33,152.28 TWh  \n- **Q2**: 26,945.75 TWh  \n- **Q3**: 26,349.23 TWh  \n- **Q4**: 43,967.63 TWh",
+      "latency_s": 71.98,
+      "error": null,
+      "tool_calls": 2,
+      "sql_attempts": [
+        "SELECT\n  strftime('%%q', hour_berlin) AS quarter,\n  SUM(mwh) / 1000 AS wind_power_twh\nFROM\n  hourly_generation\nWHERE\n  series_id IN (\n    SELECT series_id\n    FROM series\n    WHERE series_name LIKE '%Wind%'\n  )\n  AND hour_berlin BETWEEN '2025-01-01' AND '2025-12-31'\nGROUP BY\n  quarter\nORDER BY\n  quarter;",
+        "SELECT\n  CASE\n    WHEN strftime('%m', hour_berlin) IN ('01', '02', '03') THEN 'Q1'\n    WHEN strftime('%m', hour_berlin) IN ('04', '05', '06') THEN 'Q2'\n    WHEN strftime('%m', hour_berlin) IN ('07', '08', '09') THEN 'Q3'\n    ELSE 'Q4'\n  END AS quarter,\n  SUM(mwh) / 1000 AS wind_power_twh\nFROM\n  hourly_generation\nWHERE\n  series_id IN (\n    SELECT series_id\n    FROM series\n    WHERE series_name LIKE '%Wind%'\n  )\n  AND hour_berlin BETWEEN '2025-01-01' AND '2025-12-31'\nGROUP BY\n  quarter\nORDER BY\n  quarter;"
+      ],
+      "correct": false,
+      "reason": "no column matches reference column '(sum(mwh) / 1e6)'"
+    },
+    {
+      "id": "sql-020",
+      "group": "sql_time",
+      "question": "What was the average day-ahead price in hours with a renewable share above 70%, and in hours below 30%?",
+      "reference_sql": "SELECT CASE WHEN renewable_share > 0.7 THEN 'above 70%' ELSE 'below 30%' END AS band, avg(price_eur_mwh) FROM hourly_market WHERE renewable_share > 0.7 OR renewable_share < 0.3 GROUP BY 1 ORDER BY 1",
+      "label_columns": [
+        "band"
+      ],
+      "sql": "SELECT AVG(price_eur_mwh) AS avg_price_above_70, AVG(price_eur_mwh) AS avg_price_below_30 FROM hourly_market WHERE renewable_share > 0.70 UNION SELECT AVG(price_eur_mwh) AS avg_price_above_70, AVG(price_eur_mwh) AS avg_price_below_30 FROM hourly_market WHERE renewable_share < 0.30 LIMIT 200",
+      "answer": "The average day-ahead price in hours with a renewable share above 70% was 199.63 EUR/MWh, and in hours with a renewable share below 30% it was 42.68 EUR/MWh.",
+      "latency_s": 30.36,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT AVG(price_eur_mwh) AS avg_price_above_70, AVG(price_eur_mwh) AS avg_price_below_30 FROM hourly_market WHERE renewable_share > 0.70 UNION SELECT AVG(price_eur_mwh) AS avg_price_above_70, AVG(price_eur_mwh) AS avg_price_below_30 FROM hourly_market WHERE renewable_share < 0.30;"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-021",
+      "group": "sql_multi",
+      "question": "Which 5 days had the highest renewable share, and what was the average price on each of them?",
+      "reference_sql": "SELECT day, renewable_share, avg_price_eur_mwh FROM daily_summary ORDER BY renewable_share DESC LIMIT 5",
+      "sql": "SELECT day, renewable_share, avg_price_eur_mwh FROM daily_summary ORDER BY renewable_share DESC LIMIT 5",
+      "answer": "The 5 days with the highest renewable share were:\n- 2026-10-25 with a renewable share of 87.64% and an average price of 13.12 EUR/MWh.\n- 2026-10-24 with a renewable share of 87.48% and an average price of 30.12 EUR/MWh.\n- 2025-10-26 with a renewable share of 86.99% and an average price of 6.52 EUR/MWh.\n- 2025-10-04 with a renewable share of 86.43% and an average price of -0.29 EUR/MWh.\n- 2025-09-15 with a renewable share of 86.37% and an average price of 8.83 EUR/MWh.",
+      "latency_s": 30.28,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT day, renewable_share, avg_price_eur_mwh FROM daily_summary ORDER BY renewable_share DESC LIMIT 5;"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-022",
+      "group": "sql_multi",
+      "question": "Which 5 days had the most hours with negative prices, and how many such hours did each have?",
+      "reference_sql": "SELECT day, negative_price_hours FROM daily_summary ORDER BY negative_price_hours DESC LIMIT 5",
+      "sql": "SELECT day, negative_price_hours FROM daily_summary ORDER BY negative_price_hours DESC LIMIT 5",
+      "answer": "The 5 days with the most hours of negative prices were:\n- 2025-10-04 with 20 hours,\n- 2026-04-05 with 18 hours,\n- 2025-10-05 with 17 hours,\n- 2025-01-01 with 14 hours,\n- 2025-09-16 with 14 hours.",
+      "latency_s": 18.8,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT day, negative_price_hours FROM daily_summary ORDER BY negative_price_hours DESC LIMIT 5;"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-023",
+      "group": "sql_multi",
+      "question": "Which generation source produced the most electricity in 2025, and how many TWh?",
+      "reference_sql": "SELECT s.series_name, sum(g.mwh) / 1e6 FROM hourly_generation g JOIN series s USING (series_id) WHERE year(g.hour_berlin) = 2025 GROUP BY 1 ORDER BY 2 DESC LIMIT 1",
+      "sql": "SELECT series_name, SUM(mwh) AS total_mwh FROM hourly_generation JOIN series ON hourly_generation.series_id = series.series_id WHERE STRFTIME('%Y', hour_berlin) = '2025' GROUP BY series_name ORDER BY total_mwh DESC LIMIT 1",
+      "answer": "In 2025, wind onshore produced the most electricity, totaling approximately 105.1 TWh.",
+      "latency_s": 15.48,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT series_name, SUM(mwh) AS total_mwh FROM hourly_generation JOIN series ON hourly_generation.series_id = series.series_id WHERE strftime('%Y', hour_berlin) = '2025' GROUP BY series_name ORDER BY total_mwh DESC LIMIT 1;"
+      ],
+      "correct": false,
+      "reason": "no column matches reference column '(sum(g.mwh) / 1e6)'"
+    },
+    {
+      "id": "sql-024",
+      "group": "sql_multi",
+      "question": "What share of total generation in 2025 came from each category (renewable, fossil, other)? Give fractions between 0 and 1.",
+      "reference_sql": "SELECT s.category, sum(g.mwh) / (SELECT sum(mwh) FROM hourly_generation WHERE year(hour_berlin) = 2025) FROM hourly_generation g JOIN series s USING (series_id) WHERE year(g.hour_berlin) = 2025 GROUP BY 1 ORDER BY 1",
+      "sql": "SELECT category, SUM(mwh) AS total_mwh FROM hourly_generation JOIN series ON hourly_generation.series_id = series.series_id WHERE STRFTIME('%Y', hour_berlin) = '2025' GROUP BY category LIMIT 200",
+      "answer": "The share of total generation in 2025 from each category is as follows:  \n- Renewable: 0.585 (58.5%)  \n- Fossil: 0.375 (37.5%)  \n- Other: 0.039 (3.9%)",
+      "latency_s": 23.59,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT category, SUM(mwh) AS total_mwh FROM hourly_generation JOIN series ON hourly_generation.series_id = series.series_id WHERE strftime('%Y', hour_berlin) = '2025' GROUP BY category;"
+      ],
+      "correct": false,
+      "reason": "no column matches reference column '(sum(g.mwh) / (SELECT sum(mwh) FROM hourly_generation WHERE (\"year\"(hour_berlin) = 2025)))'"
+    },
+    {
+      "id": "sql-025",
+      "group": "sql_multi",
+      "question": "Which month of 2025 had the largest spread between its highest and lowest hourly price, and how big was it?",
+      "reference_sql": "SELECT month(hour_berlin) AS month, max(price_eur_mwh) - min(price_eur_mwh) AS spread FROM hourly_market WHERE year(hour_berlin) = 2025 GROUP BY 1 ORDER BY 2 DESC LIMIT 1",
+      "sql": "SELECT EXTRACT(MONTH FROM hour_utc) AS month, MAX(price_eur_mwh) - MIN(price_eur_mwh) AS price_spread FROM hourly_market WHERE EXTRACT(YEAR FROM hour_utc) = 2025 GROUP BY EXTRACT(MONTH FROM hour_utc) ORDER BY price_spread DESC LIMIT 1",
+      "answer": "The month of 2025 with the largest spread between its highest and lowest hourly price was January, with a spread of 584.41 EUR/MWh.",
+      "latency_s": 16.52,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT EXTRACT(MONTH FROM hour_utc) AS month, MAX(price_eur_mwh) - MIN(price_eur_mwh) AS price_spread FROM hourly_market WHERE EXTRACT(YEAR FROM hour_utc) = 2025 GROUP BY EXTRACT(MONTH FROM hour_utc) ORDER BY price_spread DESC LIMIT 1;"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-026",
+      "group": "sql_multi",
+      "question": "For each year in the data, which hour of the day (Berlin time) had the lowest average price?",
+      "reference_sql": "SELECT year, hour_of_day FROM ( SELECT year(hour_berlin) AS year, hour(hour_berlin) AS hour_of_day, avg(price_eur_mwh) AS p, row_number() OVER (PARTITION BY year(hour_berlin) ORDER BY avg(price_eur_mwh)) AS rn FROM hourly_market GROUP BY 1, 2) WHERE rn = 1 ORDER BY year",
+      "label_columns": [
+        "year"
+      ],
+      "sql": "SELECT EXTRACT(YEAR FROM hour_berlin) AS year, EXTRACT(HOUR FROM hour_berlin) AS hour, AVG(price_eur_mwh) AS avg_price FROM hourly_market GROUP BY year, hour ORDER BY year, avg_price ASC LIMIT 200",
+      "answer": "For each year in the data, the hour of the day (Berlin time) with the lowest average price was:\n\n- **2024**: 3 AM (03:00)\n- **2025**: 13 PM (13:00)\n- **2026**: 13 PM (13:00)",
+      "latency_s": 44.14,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT EXTRACT(YEAR FROM hour_berlin) AS year, EXTRACT(HOUR FROM hour_berlin) AS hour, AVG(price_eur_mwh) AS avg_price FROM hourly_market GROUP BY year, hour ORDER BY year, avg_price ASC;"
+      ],
+      "correct": false,
+      "reason": "row count 72 instead of 3"
+    },
+    {
+      "id": "sql-027",
+      "group": "sql_multi",
+      "question": "What was the correlation between hourly wind generation and the day-ahead price in 2025?",
+      "reference_sql": "SELECT corr(wind_mw, price_eur_mwh) FROM hourly_market WHERE year(hour_berlin) = 2025",
+      "sql": "SELECT wind_price_correlation FROM daily_summary WHERE day >= '2025-01-01' AND day < '2026-01-01' LIMIT 200",
+      "answer": "The data you've provided appears to be a list of 200 numerical values, likely representing some kind of feature or measurement. Here's a breakdown of what you can do with this data:\n\n---\n\n### \ud83d\udd0d **What You Can Do With This Data:**\n\n1. **Visualize the Data:**\n   - You can plot the data using a histogram, line plot, or scatter plot to understand its distribution and patterns.\n   - Example: A histogram would show the frequency of values, while a line plot could show trends over time or sequence.\n\n2. **Statistical Analysis:**\n   - Compute basic statistics like mean, median, standard deviation, and range.\n   - Example:\n     - Mean: `mean = sum(values) / len(values)`\n     - Standard Deviation: `std = sqrt(sum((x - mean)^2) / len(values))`\n\n3. **Identify Outliers:**\n   - Use the interquartile range (IQR) or z-scores to detect any unusual values.\n\n4. **Machine Learning:**\n   - If this is a feature set, you could use it for classification, regression, or clustering tasks.\n   - Example: Use it as input to a model like a neural network or random forest.\n\n5. **Data Preprocessing:**\n   - Normalize or standardize the data if you plan to use it in a machine learning model.\n   - Example: Min-Max Scaling: `(x - min) / (max - min)`\n\n---\n\n### \ud83d\udcca **Example: Basic Statistics**\n\nLet\u2019s compute the mean and standard deviation of the data:\n\n```python\nimport math\n\nvalues = [-0.36420280147837897, 0.3953053063448877, -0.770808703343327, -0.04478529507490682, -0.14296920844588726, 0.5052789503205819, -0.19880221258555564, -0.4410957870497566, 0.3006166026128311, 0.3828753023430647, 0.6192018168091523, -0.5017977938545762, 0.3483851717421806, 0.09520077437486688, 0.3222468001570248, 0.4799181124538339, 0.41219119650601305, 0.4792652832404512, 0.7155362018603848, 0.46949939001398355, 0.6323363760282477, 0.08743551174130572, 0.2599355790345976, -0.5321463235493544, 0.0021142857360776823, 0.03148762018152884, 0.2771663985764329, -0.13639824059605513, 0.12567881536361356, 0.7076385369604706, 0.7280743189669667, 0.613463302472681, 0.38448209843483355, 0.24403677830",
+      "latency_s": 154.5,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT wind_price_correlation FROM daily_summary WHERE day >= '2025-01-01' AND day < '2026-01-01';"
+      ],
+      "correct": false,
+      "reason": "row count 200 instead of 1"
+    },
+    {
+      "id": "sql-028",
+      "group": "sql_multi",
+      "question": "By what percentage did the average day-ahead price change from January-November 2025 to January-November 2026?",
+      "reference_sql": "SELECT 100 * (avg(price_eur_mwh) FILTER (WHERE year(hour_berlin) = 2026) / avg(price_eur_mwh) FILTER (WHERE year(hour_berlin) = 2025) - 1) FROM hourly_market WHERE month(hour_berlin) <= 11",
+      "sql": "SELECT AVG(avg_price_eur_mwh) AS avg_price_2026 FROM daily_summary WHERE day BETWEEN '2026-01-01' AND '2026-11-30' LIMIT 200",
+      "answer": "The average day-ahead price increased by $ \\frac{125.0755 - 88.9374}{88.9374} \\times 100 \\approx 40.7\\% $ from January-November 2025 to January-November 2026.",
+      "latency_s": 31.22,
+      "error": null,
+      "tool_calls": 2,
+      "sql_attempts": [
+        "SELECT AVG(avg_price_eur_mwh) AS avg_price_2025 FROM daily_summary WHERE day BETWEEN '2025-01-01' AND '2025-11-30';",
+        "SELECT AVG(avg_price_eur_mwh) AS avg_price_2026 FROM daily_summary WHERE day BETWEEN '2026-01-01' AND '2026-11-30';"
+      ],
+      "correct": false,
+      "reason": "no column matches reference column '(100 * ((avg(price_eur_mwh) FILTER (WHERE (\"year\"(hour_berlin) = 2026)) / avg(price_eur_mwh) FILTER (WHERE (\"year\"(hour_berlin) = 2025))) - 1))'"
+    },
+    {
+      "id": "sql-029",
+      "group": "sql_multi",
+      "question": "How many days had at least one negative-price hour and also a maximum price above 200 EUR/MWh?",
+      "reference_sql": "SELECT count(*) FROM daily_summary WHERE negative_price_hours > 0 AND max_price_eur_mwh > 200",
+      "sql": "SELECT COUNT(DISTINCT day) FROM daily_summary WHERE negative_price_hours > 0 AND max_price_eur_mwh > 200 LIMIT 200",
+      "answer": "There were 14 days with at least one negative-price hour and a maximum price above 200 EUR/MWh.",
+      "latency_s": 9.71,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT COUNT(DISTINCT day) FROM daily_summary WHERE negative_price_hours > 0 AND max_price_eur_mwh > 200;"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-030",
+      "group": "sql_multi",
+      "question": "What was the load-weighted average day-ahead price in 2025?",
+      "reference_sql": "SELECT sum(price_eur_mwh * load_mw) / sum(load_mw) FROM hourly_market WHERE year(hour_berlin) = 2025",
+      "sql": "SELECT AVG(price_eur_mwh) AS avg_price_eur_mwh FROM hourly_market WHERE YEAR(hour_utc) = 2025 LIMIT 200",
+      "answer": "The load-weighted average day-ahead price in 2025 was 89.33 EUR/MWh.",
+      "latency_s": 9.48,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT AVG(price_eur_mwh) AS avg_price_eur_mwh FROM hourly_market WHERE YEAR(hour_utc) = 2025;"
+      ],
+      "correct": false,
+      "reason": "no column matches reference column '(sum((price_eur_mwh * load_mw)) / sum(load_mw))'"
+    }
+  ]
+}

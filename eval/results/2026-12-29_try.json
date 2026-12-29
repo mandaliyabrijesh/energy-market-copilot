@@ -1,0 +1,69 @@
+{
+  "summary": {
+    "name": "try",
+    "model": "qwen3:8b",
+    "run_at": "2026-12-29T00:07:20",
+    "questions": 3,
+    "execution_accuracy": 0.667,
+    "by_group": {
+      "sql_multi": 1.0,
+      "sql_simple": 1.0,
+      "sql_time": 0.0
+    },
+    "median_latency_s": 11.88
+  },
+  "records": [
+    {
+      "id": "sql-001",
+      "group": "sql_simple",
+      "question": "What was the simple average of all hourly day-ahead prices in the data, in EUR/MWh?",
+      "reference_sql": "SELECT avg(price_eur_mwh) FROM hourly_market",
+      "sql": "SELECT AVG(price_eur_mwh) AS avg_price_eur_mwh FROM hourly_market LIMIT 200",
+      "answer": "The simple average of all hourly day-ahead prices in the data is **110.04 EUR/MWh**.",
+      "latency_s": 11.88,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT AVG(price_eur_mwh) AS avg_price_eur_mwh FROM hourly_market;"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-011",
+      "group": "sql_time",
+      "question": "What was the average day-ahead price in June 2025 and in June 2026?",
+      "reference_sql": "SELECT year(hour_berlin) AS year, avg(price_eur_mwh) FROM hourly_market WHERE month(hour_berlin) = 6 AND year(hour_berlin) IN (2025, 2026) GROUP BY 1 ORDER BY 1",
+      "label_columns": [
+        "year"
+      ],
+      "sql": "SELECT AVG(avg_price_eur_mwh) AS avg_price_2026 FROM daily_summary WHERE day BETWEEN '2026-06-01' AND '2026-06-30' LIMIT 200",
+      "answer": "The average day-ahead price in June 2025 was 63.99 EUR/MWh, and in June 2026, it was 109.52 EUR/MWh.",
+      "latency_s": 11.65,
+      "error": null,
+      "tool_calls": 2,
+      "sql_attempts": [
+        "SELECT AVG(avg_price_eur_mwh) AS avg_price_2025 FROM daily_summary WHERE day BETWEEN '2025-06-01' AND '2025-06-30';",
+        "SELECT AVG(avg_price_eur_mwh) AS avg_price_2026 FROM daily_summary WHERE day BETWEEN '2026-06-01' AND '2026-06-30';"
+      ],
+      "correct": false,
+      "reason": "row count 1 instead of 2"
+    },
+    {
+      "id": "sql-021",
+      "group": "sql_multi",
+      "question": "Which 5 days had the highest renewable share, and what was the average price on each of them?",
+      "reference_sql": "SELECT day, renewable_share, avg_price_eur_mwh FROM daily_summary ORDER BY renewable_share DESC LIMIT 5",
+      "sql": "SELECT day, renewable_share, avg_price_eur_mwh FROM daily_summary ORDER BY renewable_share DESC LIMIT 5",
+      "answer": "The 5 days with the highest renewable share were:\n- 2026-10-25 with a renewable share of 87.64% and an average price of 13.12 EUR/MWh.\n- 2026-10-24 with a renewable share of 87.48% and an average price of 30.12 EUR/MWh.\n- 2025-10-26 with a renewable share of 86.99% and an average price of 6.52 EUR/MWh.\n- 2025-10-04 with a renewable share of 86.43% and an average price of -0.29 EUR/MWh.\n- 2025-09-15 with a renewable share of 86.37% and an average price of 8.83 EUR/MWh.",
+      "latency_s": 16.61,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT day, renewable_share, avg_price_eur_mwh FROM daily_summary ORDER BY renewable_share DESC LIMIT 5;"
+      ],
+      "correct": true,
+      "reason": "match"
+    }
+  ]
+}

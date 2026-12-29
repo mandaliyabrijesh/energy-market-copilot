@@ -1,0 +1,70 @@
+{
+  "summary": {
+    "name": "try-groq",
+    "provider": "groq",
+    "model": "qwen/qwen3.8-27b",
+    "run_at": "2026-12-29T00:55:22",
+    "questions": 3,
+    "execution_accuracy": 0.667,
+    "by_group": {
+      "sql_multi": 1.0,
+      "sql_simple": 1.0,
+      "sql_time": 0.0
+    },
+    "median_latency_s": 27.57
+  },
+  "records": [
+    {
+      "id": "sql-001",
+      "group": "sql_simple",
+      "question": "What was the simple average of all hourly day-ahead prices in the data, in EUR/MWh?",
+      "reference_sql": "SELECT avg(price_eur_mwh) FROM hourly_market",
+      "sql": "SELECT AVG(price_eur_mwh) AS avg_price FROM hourly_market LIMIT 200",
+      "answer": "The simple average of all hourly day-ahead prices in the data is about **110.04 EUR/MWh**.",
+      "latency_s": 27.57,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT AVG(price_eur_mwh) AS avg_price FROM hourly_market"
+      ],
+      "correct": true,
+      "reason": "match"
+    },
+    {
+      "id": "sql-011",
+      "group": "sql_time",
+      "question": "What was the average day-ahead price in June 2025 and in June 2026?",
+      "reference_sql": "SELECT year(hour_berlin) AS year, avg(price_eur_mwh) FROM hourly_market WHERE month(hour_berlin) = 6 AND year(hour_berlin) IN (2025, 2026) GROUP BY 1 ORDER BY 1",
+      "label_columns": [
+        "year"
+      ],
+      "sql": "SELECT EXTRACT(YEAR FROM day) AS y, EXTRACT(MONTH FROM day) AS m, ROUND(AVG(avg_price_eur_mwh), 2) AS avg_price FROM daily_summary WHERE day >= '2025-06-01' AND day < '2026-07-01' GROUP BY 1, 2 ORDER BY 1, 2 LIMIT 200",
+      "answer": "The average day-ahead price was \u20ac63.99/MWh in June 2025 and \u20ac109.52/MWh in June 2026.",
+      "latency_s": 40.51,
+      "error": null,
+      "tool_calls": 2,
+      "sql_attempts": [
+        "SELECT extract(year FROM day) AS y, extract(month FROM day) AS m, round(avg(avg_price_eur_mwh),2) AS avg_price FROM daily_summary WHERE day >= '2025-06-01' AND day < '2025-07-01' UNION ALL SELECT extract(year FROM day), extract(month FROM day), round(avg(avg_price_eur_mwh),2) FROM daily_summary WHERE day >= '2026-06-01' AND day < '2026-07-01'",
+        "SELECT extract(year FROM day) AS y, extract(month FROM day) AS m, round(avg(avg_price_eur_mwh),2) AS avg_price FROM daily_summary WHERE day >= '2025-06-01' AND day < '2026-07-01' GROUP BY 1,2 ORDER BY 1,2"
+      ],
+      "correct": false,
+      "reason": "row count 13 instead of 2"
+    },
+    {
+      "id": "sql-021",
+      "group": "sql_multi",
+      "question": "Which 5 days had the highest renewable share, and what was the average price on each of them?",
+      "reference_sql": "SELECT day, renewable_share, avg_price_eur_mwh FROM daily_summary ORDER BY renewable_share DESC LIMIT 5",
+      "sql": "SELECT day, renewable_share, avg_price_eur_mwh FROM daily_summary ORDER BY renewable_share DESC LIMIT 5",
+      "answer": "The 5 days with the highest renewable share were:\n\n1. **2026-10-25** \u2013 87.6% renewable, avg price \u20ac13.12/MWh\n2. **2026-10-24** \u2013 87.5% renewable, avg price \u20ac30.12/MWh\n3. **2025-10-26** \u2013 87.0% renewable, avg price \u20ac6.52/MWh\n4. **2025-10-04** \u2013 86.4% renewable, avg price \u2212\u20ac0.29/MWh (negative)\n5. **2025-09-15** \u2013 86.4% renewable, avg price \u20ac8.83/MWh",
+      "latency_s": 27.56,
+      "error": null,
+      "tool_calls": 1,
+      "sql_attempts": [
+        "SELECT day, renewable_share, avg_price_eur_mwh FROM daily_summary ORDER BY renewable_share DESC LIMIT 5"
+      ],
+      "correct": true,
+      "reason": "match"
+    }
+  ]
+}
