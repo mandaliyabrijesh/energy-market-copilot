@@ -1,0 +1,69 @@
+# What the LLM needs to know about the data, beyond column names and types.
+# Used by src/copilot/semantic.py to build the system prompt.
+
+tables:
+  hourly_market:
+    grain: one row per hour (Dec 2024 to Dec 2026)
+    description: German electricity market per hour - load, generation, renewable share, day-ahead price and weather.
+    columns:
+      hour_berlin: start of the hour in Berlin local time. Use it for every date, month, year and hour-of-day filter or grouping.
+      hour_utc: start of the hour in UTC. Do not use it for answers; it is one or two hours behind Berlin time.
+      load_mw: average electricity load (consumption) in MW during the hour; equals the energy in MWh for that hour.
+      renewable_mwh: energy generated from renewables in that hour, in MWh.
+      generation_mwh: total energy generated in that hour (renewable + fossil + other), in MWh.
+      solar_mw: average solar output in MW during the hour.
+      wind_mw: average wind output (onshore + offshore) in MW during the hour.
+      renewable_share: renewable_mwh / generation_mwh for that single hour, a fraction from 0 to 1.
+      price_eur_mwh: day-ahead price for the DE-LU zone in EUR per MWh; can be negative.
+      avg_temperature_c: average air temperature across 10 German cities, degrees Celsius.
+      avg_wind_speed_100m_kmh: average wind speed at 100 m across 10 cities, km/h.
+      avg_radiation_wm2: average solar radiation across 10 cities, W/m2.
+  daily_summary:
+    grain: one row per German calendar day (Berlin time)
+    description: Daily summary built from hourly_market.
+    columns:
+      day: the calendar day in Berlin time.
+      load_mwh: total load of the day in MWh.
+      renewable_share: renewable share of generation for that day, a fraction from 0 to 1.
+      avg_price_eur_mwh: simple average of the day's hourly prices, EUR/MWh.
+      min_price_eur_mwh: lowest hourly price of the day, EUR/MWh.
+      max_price_eur_mwh: highest hourly price of the day, EUR/MWh.
+      negative_price_hours: number of hours that day with a price below 0.
+      wind_price_correlation: correlation between hourly wind output and price within the day.
+  hourly_generation:
+    grain: one row per hour and generation series
+    description: Energy produced per generation source and hour. Contains generation series only (no load, trade or shares), so summing mwh gives generation.
+    columns:
+      hour_berlin: start of the hour in Berlin local time.
+      series_id: the generation source; join to series for its name and category.
+      mwh: energy generated in that hour, in MWh.
+  series:
+    grain: one row per power series
+    description: Names and categories of the series. category is renewable, fossil, other, load or exclude.
+    columns:
+      series_id: id used in hourly_generation, for example solar, wind_onshore, wind_offshore, biomass, fossil_brown_coal_lignite, fossil_hard_coal, fossil_gas.
+      series_name: readable name, for example Solar, Wind onshore, Fossil brown coal / lignite.
+      category: renewable, fossil, other, load or exclude.
+
+rules:
+  - Use hour_berlin (never hour_utc) for dates, months, years and hours of the day, for example year(hour_berlin), month(hour_berlin), hour(hour_berlin).
+  - A renewable share over a period is sum(renewable_mwh) / sum(generation_mwh) from hourly_market. Do not average the hourly or daily renewable_share column.
+  - Prices are simple averages of hourly prices unless the question asks for a load-weighted price, which is sum(price_eur_mwh * load_mw) / sum(load_mw).
+  - Return only what was asked. For "the highest", "the lowest" or "which" questions use ORDER BY ... LIMIT 1, or the number of rows asked for.
+  - For comparisons between periods or groups, write ONE query that returns one row per period or group (GROUP BY). Do not run separate queries and do not put each group in its own column.
+  - Compute the requested unit in SQL, so the result is already the answer. TWh = MWh / 1e6, GWh = MWh / 1e3. A percentage change is 100 * (new / old - 1).
+  - Give a share as a fraction from 0 to 1 unless the question asks for a percentage.
+  - If run_sql returns ERROR, read the message, fix the SQL and call run_sql again. If it returns no rows, check the filters.
+  - In the final answer, give the numbers from the result with their units, and times in Berlin time.
+
+examples:
+  - question: What was the average day-ahead price in 2025?
+    sql: SELECT avg(price_eur_mwh) AS avg_price_eur_mwh FROM hourly_market WHERE year(hour_berlin) = 2025
+  - question: Which hour in 2026 had the highest load?
+    sql: SELECT hour_berlin, load_mw FROM hourly_market WHERE year(hour_berlin) = 2026 ORDER BY load_mw DESC LIMIT 1
+  - question: Compare the renewable share in January 2025 and January 2026.
+    sql: SELECT year(hour_berlin) AS year, sum(renewable_mwh) / sum(generation_mwh) AS renewable_share FROM hourly_market WHERE month(hour_berlin) = 1 AND year(hour_berlin) IN (2025, 2026) GROUP BY 1 ORDER BY 1
+  - question: How much electricity did lignite produce in 2026, in TWh?
+    sql: SELECT sum(mwh) / 1e6 AS twh FROM hourly_generation WHERE series_id = 'fossil_brown_coal_lignite' AND year(hour_berlin) = 2026
+  - question: By what percentage did the average load change from 2025 to 2026?
+    sql: SELECT 100 * (avg(load_mw) FILTER (WHERE year(hour_berlin) = 2026) / avg(load_mw) FILTER (WHERE year(hour_berlin) = 2025) - 1) AS pct_change FROM hourly_market

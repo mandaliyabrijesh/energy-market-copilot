@@ -1,0 +1,260 @@
+{
+  "summary": {
+    "name": "title-header",
+    "k": 5,
+    "run_at": "2026-12-29T15:31:07",
+    "questions": 10,
+    "hit_rate_at_5": 1.0,
+    "mrr": 0.883
+  },
+  "records": [
+    {
+      "id": "doc-001",
+      "group": "docs",
+      "question": "Why do negative electricity prices occur?",
+      "expected_docs": [
+        "smard-negative-prices",
+        "clew-negative-prices"
+      ],
+      "retrieved": [
+        "smard-negative-prices",
+        "clew-negative-prices",
+        "smard-negative-prices",
+        "clew-negative-prices",
+        "clew-negative-prices"
+      ],
+      "scores": [
+        0.873,
+        0.859,
+        0.857,
+        0.853,
+        0.848
+      ],
+      "hit": true,
+      "rr": 1.0
+    },
+    {
+      "id": "doc-002",
+      "group": "docs",
+      "question": "Why do power plants keep running even when the electricity price is negative?",
+      "expected_docs": [
+        "smard-negative-prices",
+        "clew-negative-prices"
+      ],
+      "retrieved": [
+        "clew-negative-prices",
+        "smard-negative-prices",
+        "clew-negative-prices",
+        "smard-negative-prices",
+        "smard-solar-peaks"
+      ],
+      "scores": [
+        0.859,
+        0.821,
+        0.813,
+        0.808,
+        0.801
+      ],
+      "hit": true,
+      "rr": 1.0
+    },
+    {
+      "id": "doc-003",
+      "group": "docs",
+      "question": "What happens to the market premium for large renewable plants during longer periods of negative prices?",
+      "expected_docs": [
+        "clew-negative-prices",
+        "smard-negative-prices"
+      ],
+      "retrieved": [
+        "clew-negative-prices",
+        "smard-negative-prices",
+        "smard-negative-prices",
+        "clew-negative-prices",
+        "clew-negative-prices"
+      ],
+      "scores": [
+        0.777,
+        0.767,
+        0.763,
+        0.758,
+        0.754
+      ],
+      "hit": true,
+      "rr": 1.0
+    },
+    {
+      "id": "doc-004",
+      "group": "docs",
+      "question": "What is the merit order effect and how does it set the power price?",
+      "expected_docs": [
+        "clew-merit-order"
+      ],
+      "retrieved": [
+        "clew-merit-order",
+        "clew-merit-order",
+        "clew-negative-prices",
+        "clew-negative-prices",
+        "clew-negative-prices"
+      ],
+      "scores": [
+        0.896,
+        0.761,
+        0.69,
+        0.686,
+        0.671
+      ],
+      "hit": true,
+      "rr": 1.0
+    },
+    {
+      "id": "doc-005",
+      "group": "docs",
+      "question": "What is a Dunkelflaute and how often does it happen?",
+      "expected_docs": [
+        "clew-keep-lights-on",
+        "clew-onshore-wind",
+        "clew-dunkelflaute-nov"
+      ],
+      "retrieved": [
+        "clew-dunkelflaute-nov",
+        "clew-dunkelflaute-nov",
+        "clew-onshore-wind",
+        "clew-dunkelflaute-nov",
+        "clew-keep-lights-on"
+      ],
+      "scores": [
+        0.653,
+        0.612,
+        0.592,
+        0.592,
+        0.543
+      ],
+      "hit": true,
+      "rr": 1.0
+    },
+    {
+      "id": "doc-006",
+      "group": "docs",
+      "question": "What was the average day-ahead wholesale price in Germany in 2025 according to SMARD?",
+      "expected_docs": [
+        "smard-year-2025"
+      ],
+      "retrieved": [
+        "smard-q2-2025",
+        "smard-year-2025",
+        "smard-year-2024",
+        "smard-q1-2026",
+        "smard-q3-2025"
+      ],
+      "scores": [
+        0.783,
+        0.782,
+        0.775,
+        0.775,
+        0.769
+      ],
+      "hit": true,
+      "rr": 0.5
+    },
+    {
+      "id": "doc-007",
+      "group": "docs",
+      "question": "What share of electricity generation came from renewables in the second quarter of 2025?",
+      "expected_docs": [
+        "smard-q2-2025"
+      ],
+      "retrieved": [
+        "smard-q2-2025",
+        "smard-q2-2025",
+        "smard-q3-2025",
+        "smard-year-2025",
+        "smard-q1-2025"
+      ],
+      "scores": [
+        0.854,
+        0.803,
+        0.787,
+        0.779,
+        0.779
+      ],
+      "hit": true,
+      "rr": 1.0
+    },
+    {
+      "id": "doc-008",
+      "group": "docs",
+      "question": "What is redispatch and why does it cost money?",
+      "expected_docs": [
+        "clew-redispatch"
+      ],
+      "retrieved": [
+        "clew-eeg-reform",
+        "smard-solar-peaks",
+        "clew-redispatch",
+        "clew-redispatch",
+        "clew-redispatch"
+      ],
+      "scores": [
+        0.615,
+        0.597,
+        0.569,
+        0.556,
+        0.546
+      ],
+      "hit": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "id": "doc-009",
+      "group": "docs",
+      "question": "How does the Renewable Energy Act (EEG) pay renewable power producers?",
+      "expected_docs": [
+        "clew-eeg-features",
+        "clew-eeg-future",
+        "clew-eeg-reform"
+      ],
+      "retrieved": [
+        "clew-eeg-features",
+        "clew-eeg-features",
+        "clew-eeg-features",
+        "clew-eeg-features",
+        "clew-eeg-features"
+      ],
+      "scores": [
+        0.871,
+        0.851,
+        0.846,
+        0.831,
+        0.78
+      ],
+      "hit": true,
+      "rr": 1.0
+    },
+    {
+      "id": "doc-010",
+      "group": "docs",
+      "question": "Why are midday solar peaks a challenge for the German electricity system?",
+      "expected_docs": [
+        "smard-solar-peaks",
+        "clew-solar"
+      ],
+      "retrieved": [
+        "smard-solar-peaks",
+        "smard-solar-peaks",
+        "smard-solar-peaks",
+        "smard-solar-peaks",
+        "smard-solar-peaks"
+      ],
+      "scores": [
+        0.856,
+        0.835,
+        0.832,
+        0.821,
+        0.811
+      ],
+      "hit": true,
+      "rr": 1.0
+    }
+  ]
+}

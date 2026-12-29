@@ -17,7 +17,7 @@ class Settings(BaseSettings):
 
     groq_api_key: SecretStr | None = None
     groq_model: str = "qwen/qwen3.8-27b"
-    groq_requests_per_minute: int = 5  # paced below the free tier (10 requests and 8K tokens per minute)
+    groq_requests_per_minute: int = 4  # paced below the free tier (10 requests and 8K tokens per minute)
 
     warehouse_snapshot: Path = Path("data/snapshot.duckdb")
 

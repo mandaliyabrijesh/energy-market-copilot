@@ -9,18 +9,14 @@ from dataclasses import dataclass, field
 
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 
-from copilot.db import schema_text
 from copilot.llm import build_chat_model
+from copilot.semantic import build_system_prompt
 from copilot.tools import run_sql
 from copilot.trace import log_event, new_run_id
 
 MAX_TOOL_ROUNDS = 3
 
-SYSTEM_PROMPT = (
-    "You answer questions about the German electricity market with DuckDB SQL. "
-    "Always call run_sql to get numbers; never guess them. Send one SELECT per call. "
-    "After the result, answer in one or two sentences with the numbers and units.\n"
-)
+DEFAULT_VARIANT = "examples"  # best prompt after the Day 4 experiments; see semantic.py
 
 
 @dataclass
@@ -40,14 +36,14 @@ def build_llm(provider: str | None = None, model: str | None = None):
     return build_chat_model(provider, model).bind_tools([run_sql])
 
 
-def ask(question: str, llm=None, system_prompt: str = SYSTEM_PROMPT) -> SqlAnswer:
+def ask(question: str, llm=None, variant: str = DEFAULT_VARIANT) -> SqlAnswer:
     """Answer one question; the LLM may call run_sql up to MAX_TOOL_ROUNDS times."""
     llm = llm or build_llm()
     result = SqlAnswer(question=question)
     run_id = new_run_id()
     start = time.perf_counter()
-    messages = [SystemMessage(system_prompt + schema_text()), HumanMessage(question)]
-    log_event(run_id, "question", question=question, model=getattr(llm, "model_name", None) or _model_of(llm))
+    messages = [SystemMessage(build_system_prompt(variant)), HumanMessage(question)]
+    log_event(run_id, "question", question=question, variant=variant, model=getattr(llm, "model_name", None) or _model_of(llm))
     try:
         for _ in range(MAX_TOOL_ROUNDS + 1):
             call_start = time.perf_counter()

@@ -15,6 +15,7 @@ from pathlib import Path
 
 import duckdb
 
+from copilot.answer_check import answer_contains
 from copilot.config import settings
 from copilot.db import QueryTimeoutError, run_query
 from copilot.evaluation import results_match
@@ -32,6 +33,7 @@ def load_golden(ids: set[str] | None) -> list[dict]:
 
 
 def score(question: dict, agent_sql: str | None, error: str | None) -> tuple[bool, str]:
+    """Execution accuracy: the agent's last SQL result equals the reference result."""
     if agent_sql is None:
         return False, error or "no query ran successfully"
     ref_cols, ref_rows = run_query(check_sql(question["reference_sql"]))
@@ -40,6 +42,12 @@ def score(question: dict, agent_sql: str | None, error: str | None) -> tuple[boo
     except (UnsafeQueryError, QueryTimeoutError, duckdb.Error) as err:
         return False, f"agent SQL failed on re-run: {err}"
     return results_match(ref_cols, ref_rows, got_cols, got_rows, question.get("label_columns", ()))
+
+
+def score_answer(question: dict, answer: str) -> tuple[bool | None, str]:
+    """Answer accuracy: the final answer text contains the reference values."""
+    ref_cols, ref_rows = run_query(check_sql(question["reference_sql"]))
+    return answer_contains(answer, ref_cols, ref_rows, question.get("label_columns", ()))
 
 
 def summarize(records: list[dict], args) -> dict:
@@ -51,15 +59,23 @@ def summarize(records: list[dict], args) -> dict:
             "name": args.name,
             "provider": "none (dry run)" if args.dry_run else args.provider,
             "model": "reference (dry run)" if args.dry_run else args.model,
+            "variant": args.variant,
             "run_at": dt.datetime.now().isoformat(timespec="seconds"),
             "questions": len(records),
             "execution_accuracy": round(sum(r["correct"] for r in records) / len(records), 3),
+            "answer_accuracy": _rate([r.get("answer_correct") for r in records]),
+            "answer_scored": sum(r.get("answer_correct") is not None for r in records),
             "by_group": {g: round(sum(v) / len(v), 3) for g, v in sorted(by_group.items())},
             "median_latency_s": statistics.median(r["latency_s"] for r in records),
             "llm_calls": sum(r.get("llm_calls", 0) for r in records),
         },
         "records": records,
     }
+
+
+def _rate(values: list) -> float | None:
+    scored = [v for v in values if v is not None]
+    return round(sum(scored) / len(scored), 3) if scored else None
 
 
 def save(path: Path, result: dict) -> None:
@@ -72,6 +88,8 @@ def main() -> None:
     parser.add_argument("--provider", choices=["ollama", "groq"], default=settings.llm_provider)
     parser.add_argument("--model", default=None, help="defaults to the provider's model from .env")
     parser.add_argument("--ids", default="", help="comma-separated question ids")
+    parser.add_argument("--variant", default="examples", choices=["baseline", "semantic", "rules", "examples"],
+                        help="prompt variant (see src/copilot/semantic.py)")
     parser.add_argument("--dry-run", action="store_true", help="use the reference SQL as the answer (no LLM)")
     args = parser.parse_args()
     args.model = args.model or default_model(args.provider)
@@ -89,12 +107,16 @@ def main() -> None:
         if args.dry_run:
             agent = {"sql": q["reference_sql"], "answer": "", "latency_s": 0.0, "error": None, "tool_calls": 0}
         else:
-            res = ask(q["question"], llm)
+            res = ask(q["question"], llm, variant=args.variant)
             agent = {"sql": res.sql, "answer": res.answer, "latency_s": res.latency_s, "error": res.error,
                      "tool_calls": res.tool_calls, "llm_calls": res.llm_calls, "sql_attempts": res.sql_attempts}
         ok, reason = score(q, agent["sql"], agent["error"])
-        records.append({**q, **agent, "correct": ok, "reason": reason})
-        print(f"{q['id']}  {'PASS' if ok else 'FAIL'}  {agent['latency_s']:>6.1f}s  {reason}", flush=True)
+        answer_ok, answer_reason = (True, "dry run") if args.dry_run else score_answer(q, agent["answer"])
+        records.append({**q, **agent, "correct": ok, "reason": reason,
+                        "answer_correct": answer_ok, "answer_reason": answer_reason})
+        mark = {True: "PASS", False: "FAIL", None: " n/a"}
+        print(f"{q['id']}  exec {mark[ok]}  answer {mark[answer_ok]}  {agent['latency_s']:>6.1f}s  "
+              f"{reason if not ok else answer_reason}", flush=True)
         save(out, summarize(records, args))  # after every question, so a stopped run keeps its results
 
     result = summarize(records, args)

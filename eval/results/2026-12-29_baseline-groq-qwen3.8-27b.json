@@ -11,7 +11,9 @@
       "sql_simple": 0.7,
       "sql_time": 0.6
     },
-    "median_latency_s": 27.19
+    "median_latency_s": 27.19,
+    "answer_accuracy": 0.964,
+    "answer_scored": 28
   },
   "records": [
     {
@@ -28,7 +30,9 @@
         "SELECT AVG(price_eur_mwh) AS avg_price FROM hourly_market"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-002",
@@ -44,7 +48,9 @@
         "SELECT hour_berlin, price_eur_mwh FROM hourly_market ORDER BY price_eur_mwh DESC LIMIT 1"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-003",
@@ -60,7 +66,9 @@
         "SELECT hour_berlin, price_eur_mwh FROM hourly_market ORDER BY price_eur_mwh ASC LIMIT 5"
       ],
       "correct": false,
-      "reason": "row count 5 instead of 1"
+      "reason": "row count 5 instead of 1",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-004",
@@ -76,7 +84,9 @@
         "SELECT COUNT(*) AS negative_hours FROM hourly_market WHERE price_eur_mwh < 0"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-005",
@@ -92,7 +102,9 @@
         "SELECT day, avg_price_eur_mwh FROM daily_summary ORDER BY avg_price_eur_mwh DESC LIMIT 1"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-006",
@@ -108,7 +120,9 @@
         "SELECT COUNT(DISTINCT day) AS days FROM daily_summary"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-007",
@@ -124,7 +138,9 @@
         "SELECT sum(renewable_mwh)/sum(generation_mwh) AS share FROM hourly_market WHERE hour_utc >= '2025-01-01' AND hour_utc < '2026-01-01'"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-008",
@@ -140,7 +156,9 @@
         "SELECT SUM(load_mwh)/1e6 AS total_twh, MIN(day), MAX(day) FROM daily_summary WHERE day >= DATE '2025-01-01' AND day < DATE '2026-01-01'"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-009",
@@ -156,7 +174,9 @@
         "SELECT hour_berlin, avg_temperature_c FROM hourly_market ORDER BY avg_temperature_c DESC LIMIT 5"
       ],
       "correct": false,
-      "reason": "row count 5 instead of 1"
+      "reason": "row count 5 instead of 1",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-010",
@@ -173,7 +193,9 @@
         "SELECT series_id, series_name, category FROM series WHERE series_name ILIKE '%solar%' OR series_name ILIKE '%pv%' OR series_name ILIKE '%sun%'"
       ],
       "correct": false,
-      "reason": "no column matches reference column '(sum(mwh) / 1e6)'"
+      "reason": "no column matches reference column '(sum(mwh) / 1e6)'",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-011",
@@ -193,7 +215,9 @@
         "SELECT extract(year FROM day) AS y, extract(month FROM day) AS m, round(avg(avg_price_eur_mwh),2) AS avg_price FROM daily_summary WHERE day >= '2025-06-01' AND day < '2026-07-01' GROUP BY 1,2 ORDER BY 1,2"
       ],
       "correct": false,
-      "reason": "row count 13 instead of 2"
+      "reason": "row count 13 instead of 2",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-012",
@@ -212,7 +236,9 @@
         "SELECT\n  SUM(CASE WHEN day >= DATE '2025-05-01' AND day < DATE '2025-06-01' THEN negative_price_hours ELSE 0 END) AS may_2025,\n  SUM(CASE WHEN day >= DATE '2026-05-01' AND day < DATE '2026-06-01' THEN negative_price_hours ELSE 0 END) AS may_2026\nFROM daily_summary;"
       ],
       "correct": false,
-      "reason": "row count 1 instead of 2"
+      "reason": "row count 1 instead of 2",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-013",
@@ -231,7 +257,9 @@
         "SELECT date_trunc('month', day) AS month, round(avg(avg_price_eur_mwh),2) AS avg_price_eur_mwh FROM daily_summary WHERE day >= '2026-01-01' AND day < '2027-01-01' GROUP BY 1 ORDER BY 1"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-014",
@@ -250,7 +278,9 @@
         "SELECT EXTRACT(HOUR FROM hour_berlin) AS hour, ROUND(AVG(price_eur_mwh),2) AS avg_price_eur_mwh\nFROM hourly_market\nWHERE hour_berlin >= '2025-01-01' AND hour_berlin < '2026-01-01'\nGROUP BY 1 ORDER BY 1"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": null,
+      "answer_reason": "not scored (24 values)"
     },
     {
       "id": "sql-015",
@@ -269,7 +299,9 @@
         "SELECT\n  CASE WHEN EXTRACT(DOW FROM day) IN (0,6) THEN 'weekend' ELSE 'weekday' END AS day_type,\n  COUNT(*) AS days,\n  ROUND(AVG(avg_price_eur_mwh),2) AS avg_price_eur_mwh\nFROM daily_summary\nWHERE day >= DATE '2025-01-01' AND day < DATE '2026-01-01'\nGROUP BY 1\nORDER BY 1"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-016",
@@ -285,7 +317,9 @@
         "SELECT COUNT(*) AS days FROM daily_summary WHERE day >= DATE '2026-01-01' AND day < DATE '2027-01-01' AND avg_price_eur_mwh > 150"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-017",
@@ -301,7 +335,9 @@
         "SELECT avg(avg_wind_speed_100m_kmh) AS avg_wind, avg(price_eur_mwh) AS avg_price FROM hourly_market WHERE hour_utc >= '2026-01-01' AND hour_utc < '2026-02-01'"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-018",
@@ -320,7 +356,9 @@
         "SELECT date_trunc('month', day) AS month,\n       sum(load_mwh) AS total_mwh,\n       sum(renewable_share * load_mwh) / sum(load_mwh) AS renewable_share\nFROM daily_summary\nWHERE day >= DATE '2025-01-01' AND day < DATE '2026-01-01'\nGROUP BY 1\nORDER BY 1"
       ],
       "correct": false,
-      "reason": "no column matches reference column '(sum(renewable_mwh) / sum(generation_mwh))'"
+      "reason": "no column matches reference column '(sum(renewable_mwh) / sum(generation_mwh))'",
+      "answer_correct": false,
+      "answer_reason": "answer is missing (sum(renewable_mwh) / sum(generation_mwh))=0.5270610214367256"
     },
     {
       "id": "sql-019",
@@ -340,7 +378,9 @@
         "SELECT quarter, SUM(mwh)/1e6 AS twh FROM (\n  SELECT EXTRACT(QUARTER FROM hour_berlin) AS quarter, mwh\n  FROM hourly_generation\n  WHERE series_id IN ('wind_onshore','wind_offshore')\n    AND hour_berlin >= '2025-01-01' AND hour_berlin < '2026-01-01'\n) GROUP BY quarter ORDER BY quarter"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-020",
@@ -359,7 +399,9 @@
         "SELECT\n  AVG(CASE WHEN renewable_share > 0.70 THEN price_eur_mwh END) AS avg_price_above70,\n  AVG(CASE WHEN renewable_share < 0.30 THEN price_eur_mwh END) AS avg_price_below30,\n  COUNT(CASE WHEN renewable_share > 0.70 THEN 1 END) AS hours_above70,\n  COUNT(CASE WHEN renewable_share < 0.30 THEN 1 END) AS hours_below30\nFROM hourly_market;"
       ],
       "correct": false,
-      "reason": "row count 1 instead of 2"
+      "reason": "row count 1 instead of 2",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-021",
@@ -375,7 +417,9 @@
         "SELECT day, renewable_share, avg_price_eur_mwh FROM daily_summary ORDER BY renewable_share DESC LIMIT 5"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": null,
+      "answer_reason": "not scored (15 values)"
     },
     {
       "id": "sql-022",
@@ -391,7 +435,9 @@
         "SELECT day, negative_price_hours FROM daily_summary ORDER BY negative_price_hours DESC LIMIT 5"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-023",
@@ -407,7 +453,9 @@
         "SELECT s.series_name, s.category, SUM(h.mwh)/1000.0 AS twh\nFROM hourly_generation h\nJOIN series s ON s.series_id = h.series_id\nWHERE h.hour_berlin >= '2025-01-01' AND h.hour_berlin < '2026-01-01'\nGROUP BY s.series_name, s.category\nORDER BY twh DESC\nLIMIT 10"
       ],
       "correct": false,
-      "reason": "row count 10 instead of 1"
+      "reason": "row count 10 instead of 1",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-024",
@@ -424,7 +472,9 @@
         "SELECT category, SUM(mwh) AS mwh, SUM(mwh)/SUM(SUM(mwh)) OVER () AS share FROM hourly_generation g JOIN series s USING(series_id) WHERE hour_berlin >= '2025-01-01' AND hour_berlin < '2026-01-01' GROUP BY category"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-025",
@@ -440,7 +490,9 @@
         "SELECT date_trunc('month', hour_utc) AS month,\n       max(price_eur_mwh) - min(price_eur_mwh) AS spread\nFROM hourly_market\nWHERE hour_utc >= '2025-01-01' AND hour_utc < '2026-01-01'\nGROUP BY 1\nORDER BY spread DESC\nLIMIT 5;"
       ],
       "correct": false,
-      "reason": "row count 5 instead of 1"
+      "reason": "row count 5 instead of 1",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-026",
@@ -459,7 +511,9 @@
         "WITH hourly AS (\n  SELECT EXTRACT(YEAR FROM hour_berlin)::INT AS yr,\n         EXTRACT(HOUR FROM hour_berlin)::INT AS hr,\n         price_eur_mwh\n  FROM hourly_market\n),\nagg AS (\n  SELECT yr, hr, AVG(price_eur_mwh) AS avg_price\n  FROM hourly\n  GROUP BY yr, hr\n),\nranked AS (\n  SELECT yr, hr, avg_price,\n         ROW_NUMBER() OVER (PARTITION BY yr ORDER BY avg_price ASC, hr ASC) AS rn\n  FROM agg\n)\nSELECT yr, hr, ROUND(avg_price, 2) AS avg_price_eur_mwh\nFROM ranked\nWHERE rn = 1\nORDER BY yr;"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-027",
@@ -475,7 +529,9 @@
         "SELECT corr(wind_mw, price_eur_mwh) AS wind_price_corr\nFROM hourly_market\nWHERE hour_utc >= '2025-01-01' AND hour_utc < '2026-01-01'"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-028",
@@ -491,7 +547,9 @@
         "SELECT\n  CASE WHEN day >= DATE '2025-01-01' AND day <= DATE '2025-11-30' THEN '2025'\n       WHEN day >= DATE '2026-01-01' AND day <= DATE '2026-11-30' THEN '2026' END AS yr,\n  AVG(avg_price_eur_mwh) AS avg_price\nFROM daily_summary\nWHERE (day >= DATE '2025-01-01' AND day <= DATE '2025-11-30')\n   OR (day >= DATE '2026-01-01' AND day <= DATE '2026-11-30')\nGROUP BY 1"
       ],
       "correct": false,
-      "reason": "row count 2 instead of 1"
+      "reason": "row count 2 instead of 1",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-029",
@@ -507,7 +565,9 @@
         "SELECT COUNT(*) AS days\nFROM daily_summary\nWHERE negative_price_hours >= 1\n  AND max_price_eur_mwh > 200"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     },
     {
       "id": "sql-030",
@@ -523,7 +583,9 @@
         "SELECT SUM(price_eur_mwh * load_mw) / SUM(load_mw) AS load_weighted_avg_price\nFROM hourly_market\nWHERE hour_utc >= '2025-01-01' AND hour_utc < '2026-01-01'"
       ],
       "correct": true,
-      "reason": "match"
+      "reason": "match",
+      "answer_correct": true,
+      "answer_reason": "answer contains the reference values"
     }
   ]
 }
